@@ -49,6 +49,7 @@ namespace Agility.NET.Starter
                 app.UseHsts();
             }
 
+
             app.UseMiddleware<AgilityRedirectMiddleware>();
             app.UseHttpsRedirection();
             app.UseStaticFiles();

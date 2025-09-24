@@ -1,6 +1,7 @@
 ﻿@page
 @using Agility.NET.Starter.Util.Helpers
 @using NET.FetchAPI.Models
+@using Newtonsoft.Json
 
 @model NET.Starter.Pages.AgilityPageModel
 
@@ -31,23 +32,28 @@
 
 @foreach (var contentZone in Model.ContentZones)
 {
-	DefineSection(contentZone.ReferenceName, async () =>
-	{
+    DefineSection(contentZone.ReferenceName, async () =>
+    {
+        foreach (var m in contentZone.Modules)
+        {
+            var defName = m?.Item?.Properties?.DefinitionName ?? m?.Module ?? "";
+            var fullItemJson = (m?.Item != null)
+                ? Newtonsoft.Json.JsonConvert.SerializeObject(m.Item)
+                : "";
 
-		foreach (var model in contentZone.Modules)
-		{
-			var moduleModel = new ModuleModel()
-						{
-							Locale = Model.Locale,
-							Module = model?.Item?.Fields?.ToString() ?? "",
-							Model = model,
-							SitemapPage = Model.SitemapPage
-						};
+            var moduleModel = new ModuleModel()
+            {
+                Locale = Model.Locale,
+                Module = fullItemJson,
+                Model = m,
+                SitemapPage = Model.SitemapPage
+            };
 
-			Write(await Component.InvokeAsync(model.Module, moduleModel));
-		}
-	});
+            Write(await Component.InvokeAsync(defName, moduleModel));
+        }
+    });
 }
+
 
 @if (!string.IsNullOrEmpty(scripts.Bottom))
 {
